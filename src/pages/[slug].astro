@@ -1,20 +1,47 @@
 ---
 import QuizApp from '../components/QuizApp.astro';
-import { loadAllQuizzes, type QuizData } from '../lib/quizzes';
+import {
+  loadAllQuizzes,
+  type AdjacentQuizLink,
+  type QuizData,
+} from '../lib/quizzes';
 
 export function getStaticPaths() {
   const quizzes = loadAllQuizzes();
-  return quizzes.map((quiz) => ({
-    params: { slug: quiz.slug },
-    props: { quiz },
-  }));
+  return quizzes.map((quiz, index) => {
+    const prev = index > 0 ? quizzes[index - 1] : null;
+    const next = index < quizzes.length - 1 ? quizzes[index + 1] : null;
+
+    const prevQuiz: AdjacentQuizLink | null = prev
+      ? {
+          slug: prev.slug,
+          setLabel: prev.meta.setLabel,
+          title: prev.meta.title,
+        }
+      : null;
+
+    const nextQuiz: AdjacentQuizLink | null = next
+      ? {
+          slug: next.slug,
+          setLabel: next.meta.setLabel,
+          title: next.meta.title,
+        }
+      : null;
+
+    return {
+      params: { slug: quiz.slug },
+      props: { quiz, prevQuiz, nextQuiz },
+    };
+  });
 }
 
 interface Props {
   quiz: QuizData;
+  prevQuiz: AdjacentQuizLink | null;
+  nextQuiz: AdjacentQuizLink | null;
 }
 
-const { quiz } = Astro.props;
+const { quiz, prevQuiz, nextQuiz } = Astro.props;
 ---
 
-<QuizApp quiz={quiz} />
+<QuizApp quiz={quiz} prevQuiz={prevQuiz} nextQuiz={nextQuiz} />

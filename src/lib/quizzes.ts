@@ -10,6 +10,7 @@ export interface QuizQuestion {
 
 export interface QuizMeta {
   lang: string;
+  setLabel: string;
   pageTitle: string;
   title: string;
   subtitle: string;
@@ -43,6 +44,8 @@ export interface QuizUI {
   wrongStatus: string;
   optionLetters: string[];
   blankPlaceholder: string;
+  prevQuizLabel: string;
+  nextQuizLabel: string;
 }
 
 export interface RawQuizFile {
@@ -57,6 +60,12 @@ export interface QuizData {
   meta: QuizMeta;
   ui: QuizUI;
   questions: QuizQuestion[];
+}
+
+export interface AdjacentQuizLink {
+  slug: string;
+  setLabel: string;
+  title: string;
 }
 
 export const DEFAULT_UI: QuizUI = {
@@ -86,6 +95,8 @@ export const DEFAULT_UI: QuizUI = {
   wrongStatus: '✘ 答錯（正解：{letter}. {answer}）',
   optionLetters: ['A', 'B', 'C', 'D'],
   blankPlaceholder: '______',
+  prevQuizLabel: '← 上一回 ({setLabel})',
+  nextQuizLabel: '下一回 ({setLabel}) →',
 };
 
 function resolveTotalPlaceholder(text: string, total: number): string {
@@ -131,6 +142,14 @@ function extractDisplayNumber(slug: string): string {
   return match ? match[1] : slug;
 }
 
+function defaultSetLabel(slug: string): string {
+  const num = extractSortNumber(slug);
+  if (Number.isFinite(num) && num !== Number.MAX_SAFE_INTEGER) {
+    return `Set ${String(num).padStart(2, '0')}`;
+  }
+  return slug;
+}
+
 const quizModules = import.meta.glob<{ default: RawQuizFile }>(
   '../data/quizzes/quiz-*.json',
   { eager: true }
@@ -147,9 +166,11 @@ export function loadAllQuizzes(): QuizData[] {
     const total = raw.questions.length;
     const title = resolveTotalPlaceholder(raw.meta.title, total);
     const pageTitle = resolveTotalPlaceholder(raw.meta.pageTitle ?? raw.meta.title, total);
+    const setLabel = raw.meta.setLabel?.trim() || defaultSetLabel(slug);
 
     const meta: QuizMeta = {
       lang: raw.meta.lang ?? 'zh-Hant',
+      setLabel,
       pageTitle,
       title,
       subtitle: raw.meta.subtitle ?? '',
@@ -182,17 +203,37 @@ export function loadAllQuizzes(): QuizData[] {
   return quizzes;
 }
 
+/**
+ * Link from the root summary page (`dist/index.html`) to a quiz page (`dist/<slug>/index.html`).
+ */
 export function getQuizHref(slug: string): string {
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
     : `${import.meta.env.BASE_URL}/`;
 
   if (import.meta.env.DEV) {
-    return `${base}${slug}`;
+    return `${base}${slug}/`;
   }
-  return `./${slug}.html`;
+  return `./${slug}/`;
 }
 
+/**
+ * Link from inside a quiz page (`dist/<slug>/index.html`) to another quiz page (`dist/<targetSlug>/index.html`).
+ */
+export function getSiblingQuizHref(targetSlug: string): string {
+  const base = import.meta.env.BASE_URL.endsWith('/')
+    ? import.meta.env.BASE_URL
+    : `${import.meta.env.BASE_URL}/`;
+
+  if (import.meta.env.DEV) {
+    return `${base}${targetSlug}/`;
+  }
+  return `../${targetSlug}/`;
+}
+
+/**
+ * Link from inside a quiz page (`dist/<slug>/index.html`) back to the summary page (`dist/index.html`).
+ */
 export function getHomeHref(): string {
   const base = import.meta.env.BASE_URL.endsWith('/')
     ? import.meta.env.BASE_URL
@@ -201,5 +242,5 @@ export function getHomeHref(): string {
   if (import.meta.env.DEV) {
     return base;
   }
-  return './index.html';
+  return '../';
 }

@@ -1,15 +1,19 @@
 ---
-import type { QuizData } from '../lib/quizzes';
-import { getHomeHref } from '../lib/quizzes';
+import type { AdjacentQuizLink, QuizData } from '../lib/quizzes';
+import { getHomeHref, getSiblingQuizHref } from '../lib/quizzes';
 
 interface Props {
   quiz: QuizData;
+  prevQuiz?: AdjacentQuizLink | null;
+  nextQuiz?: AdjacentQuizLink | null;
 }
 
-const { quiz } = Astro.props;
+const { quiz, prevQuiz = null, nextQuiz = null } = Astro.props;
 const { meta, ui, questions } = quiz;
 const total = questions.length;
 const homeHref = getHomeHref();
+const prevHref = prevQuiz ? getSiblingQuizHref(prevQuiz.slug) : null;
+const nextHref = nextQuiz ? getSiblingQuizHref(nextQuiz.slug) : null;
 
 function formatTemplate(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key) =>
@@ -20,6 +24,12 @@ function formatTemplate(template: string, vars: Record<string, string | number>)
 const initialProgress = formatTemplate(ui.progressLabel, { answered: 0, total });
 const initialScore = formatTemplate(ui.scoreLabel, { score: 0, correct: 0, total });
 const initialFilterWrong = formatTemplate(ui.filterWrongBtn, { wrong: 0 });
+const prevLabel = prevQuiz
+  ? formatTemplate(ui.prevQuizLabel, { setLabel: prevQuiz.setLabel })
+  : '';
+const nextLabel = nextQuiz
+  ? formatTemplate(ui.nextQuizLabel, { setLabel: nextQuiz.setLabel })
+  : '';
 
 // Safely serialize quiz payload for inline script consumption inside the standalone HTML page
 const serializedQuizPayload = JSON.stringify({
@@ -72,10 +82,23 @@ const serializedQuizPayload = JSON.stringify({
     }
 
     .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       margin-bottom: 12px;
     }
 
-    .back-link {
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-link,
+    .sibling-link {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -88,9 +111,51 @@ const serializedQuizPayload = JSON.stringify({
       transition: background-color 0.15s ease;
     }
 
-    .back-link:hover {
+    .back-link:hover,
+    .sibling-link:hover {
       background: var(--primary-soft);
       text-decoration: underline;
+    }
+
+    .sibling-link {
+      background: #ffffff;
+      border: 1px solid var(--border);
+    }
+
+    .sibling-link:hover {
+      border-color: var(--primary);
+      text-decoration: none;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .set-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .category-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.84rem;
+      font-weight: 600;
     }
 
     header {
@@ -437,9 +502,25 @@ const serializedQuizPayload = JSON.stringify({
   <div class="container">
     <nav class="top-nav" aria-label="Breadcrumb">
       <a class="back-link" href={homeHref}>{ui.backToHome}</a>
+      <div class="nav-group">
+        {prevHref && (
+          <a class="sibling-link" href={prevHref} title={prevQuiz?.title}>
+            {prevLabel}
+          </a>
+        )}
+        {nextHref && (
+          <a class="sibling-link" href={nextHref} title={nextQuiz?.title}>
+            {nextLabel}
+          </a>
+        )}
+      </div>
     </nav>
 
     <header>
+      <div class="header-meta">
+        <span class="set-badge">({meta.setLabel})</span>
+        {meta.category && <span class="category-badge">{meta.category}</span>}
+      </div>
       <h1>{meta.title}</h1>
       {meta.subtitle && <p>{meta.subtitle}</p>}
     </header>

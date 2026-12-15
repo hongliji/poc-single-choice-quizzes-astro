@@ -439,6 +439,7 @@ const categories = Array.from(
           const searchIndex = [
             quiz.slug,
             quiz.quizNumber,
+            quiz.meta.setLabel,
             quiz.meta.title,
             quiz.meta.category || '',
             cardSummary,
@@ -455,7 +456,7 @@ const categories = Array.from(
             >
               <div class="quiz-card-body">
                 <div class="quiz-badges">
-                  <span class="quiz-id-badge">QUIZ {quiz.quizNumber}</span>
+                  <span class="quiz-id-badge">({quiz.meta.setLabel})</span>
                   {quiz.meta.category && (
                     <span class="quiz-meta-badge">{quiz.meta.category}</span>
                   )}

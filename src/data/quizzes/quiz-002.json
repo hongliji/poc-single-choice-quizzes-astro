@@ -1,12 +1,13 @@
 {
   "meta": {
     "lang": "zh-Hant",
-    "pageTitle": "龍騰英語高一上學期第七課字彙 — 單選題互動練習（共 41 題）",
-    "title": "龍騰英語高一上學期第七課字彙 — 單選題互動練習（共 41 題）",
+    "setLabel": "Set 02",
+    "pageTitle": "龍騰英語高一上學期第七課字彙 (Set 02) — 單選題互動練習（共 20 題）",
+    "title": "龍騰英語高一上學期第七課字彙 (Set 02) — 單選題互動練習（共 20 題）",
     "subtitle": "依單字表順序出題。點擊選項即可即時對答案與計分；作答前可點選「💡 提示」查看詞性與字義線索。",
     "footer": "多作答、多練習，讓課文用到的英語單字加深印象。",
     "category": "高一上學期",
-    "description": "龍騰英語高一上學期第七課字彙單選題互動練習，依單字表順序出題，附詞性字義提示與詳解。"
+    "description": "龍騰英語高一上學期第七課字彙單選題互動練習 (Set 02，第 22–41 題)，依單字表順序出題，附詞性字義提示與詳解。"
   },
   "ui": {
     "backToHome": "← 返回測驗總覽",
@@ -37,305 +38,13 @@
       "C",
       "D"
     ],
-    "blankPlaceholder": "______"
+    "blankPlaceholder": "______",
+    "prevQuizLabel": "← 上一回 ({setLabel})",
+    "nextQuizLabel": "下一回 ({setLabel}) →"
   },
   "questions": [
     {
       "id": 1,
-      "target": "triumph",
-      "sentence": "After years of grueling training and setbacks, the young violinist finally achieved a major musical ______ on the international stage.",
-      "options": [
-        "triumph",
-        "concert",
-        "slum",
-        "pursuit"
-      ],
-      "answerIndex": 0,
-      "hint": "名詞「勝利、成功、成就」，指經歷長期努力與困難後取得的重大成功。",
-      "explanation": "句意為「經過多年艱苦訓練與挫折，這位年輕小提琴家終於在國際舞台上取得了重大的音樂成就（triumph）」。"
-    },
-    {
-      "id": 2,
-      "target": "apply",
-      "sentence": "You need to ______ for the overseas exchange program before the end of this month if you want to join next semester.",
-      "options": [
-        "encourage",
-        "apply",
-        "unload",
-        "screech"
-      ],
-      "answerIndex": 1,
-      "hint": "動詞「申請」，常用搭配為 apply for + 申請項目。",
-      "explanation": "句中與介系詞 for 搭配表示「申請交換學生計畫」，應選動詞原形 apply。"
-    },
-    {
-      "id": 3,
-      "target": "application",
-      "sentence": "Please submit your completed ______ along with your high school transcript and two recommendation letters.",
-      "options": [
-        "applicant",
-        "determination",
-        "application",
-        "orchestra"
-      ],
-      "answerIndex": 2,
-      "hint": "名詞「申請、申請書」，由動詞 apply 轉變而來，句中作 completed 的受詞。",
-      "explanation": "配合「成績單與推薦信一起繳交」，此處指填寫完成的「申請書（application）」，而非申請人（applicant）。"
-    },
-    {
-      "id": 4,
-      "target": "applicant",
-      "sentence": "Every ______ must pass a short English oral interview before being invited to the final selection camp.",
-      "options": [
-        "instrument",
-        "applicant",
-        "scream",
-        "faith"
-      ],
-      "answerIndex": 1,
-      "hint": "名詞「申請人」，指提出申請參加甄選的人。",
-      "explanation": "後方動詞為 must pass a short English oral interview（必須通過英語口試），主詞應為人，故選 applicant（申請人）。"
-    },
-    {
-      "id": 5,
-      "target": "instrument",
-      "sentence": "Learning to play a musical ______, such as the cello or piano, requires daily patience and focus.",
-      "options": [
-        "orchestra",
-        "slum",
-        "instrument",
-        "triumph"
-      ],
-      "answerIndex": 2,
-      "hint": "名詞「樂器；器具」，此處指大提琴或鋼琴等樂器。",
-      "explanation": "後方舉例 such as the cello or piano（例如大提琴或鋼琴），可知空格為 musical instrument（樂器）。"
-    },
-    {
-      "id": 6,
-      "target": "somehow",
-      "sentence": "Although the heavy rain delayed the bus, we ______ managed to arrive at the train station just in time.",
-      "options": [
-        "barely",
-        "harmoniously",
-        "overseas",
-        "somehow"
-      ],
-      "answerIndex": 3,
-      "hint": "副詞「不知怎地、設法」，表示在不利條件下仍成功做到某事。",
-      "explanation": "雖然大雨耽誤了公車，但我們「設法／不知怎地（somehow）」還是及時趕到車站。"
-    },
-    {
-      "id": 7,
-      "target": "barely",
-      "sentence": "Because he stayed up until 3 a.m. reviewing notes, he could ______ keep his eyes open during the morning lecture.",
-      "options": [
-        "barely",
-        "somehow",
-        "faithfully",
-        "harmoniously"
-      ],
-      "answerIndex": 0,
-      "hint": "副詞「幾乎不、勉強」，強調程度微弱（幾乎撐不住眼皮）。",
-      "explanation": "熬夜到凌晨三點，導致早上的課「幾乎（barely）」睜不開眼睛。"
-    },
-    {
-      "id": 8,
-      "target": "bare",
-      "sentence": "They moved into the new apartment while the walls were still ______, without any paintings or shelves yet.",
-      "options": [
-        "dizzy",
-        "glaring",
-        "bare",
-        "faithful"
-      ],
-      "answerIndex": 2,
-      "hint": "形容詞「光禿禿的、空無一物的」，修飾尚未布置的牆面。",
-      "explanation": "後方補充 without any paintings or shelves yet（還沒有任何畫作或架子），說明牆面是「光禿禿的（bare）」。"
-    },
-    {
-      "id": 9,
-      "target": "invaluable",
-      "sentence": "Your detailed feedback on my research draft has been ______ in helping me fix weak arguments.",
-      "options": [
-        "dizzy",
-        "invaluable",
-        "bare",
-        "glaring"
-      ],
-      "answerIndex": 1,
-      "hint": "形容詞「極為寶貴的、無價的」，注意字首 in- 並非否定，而是表示高度價值。",
-      "explanation": "對研究草稿的詳細回饋對於修正薄弱論點「極為寶貴（invaluable）」。"
-    },
-    {
-      "id": 10,
-      "target": "encouragement",
-      "sentence": "With constant ______ from her coach and classmates, she finally overcame her fear of speaking in public.",
-      "options": [
-        "encourage",
-        "discourage",
-        "encouragement",
-        "determination"
-      ],
-      "answerIndex": 2,
-      "hint": "名詞「鼓勵」，置於介系詞 with 與形容詞 constant 之後。",
-      "explanation": "介系詞 with 與形容詞 constant 之後需接名詞，故選 encouragement（鼓勵）。"
-    },
-    {
-      "id": 11,
-      "target": "encourage",
-      "sentence": "Good teachers ______ students to ask questions rather than simply memorizing formulas.",
-      "options": [
-        "discourage",
-        "encourage",
-        "unload",
-        "scream"
-      ],
-      "answerIndex": 1,
-      "hint": "動詞「鼓勵」，常見句型為 encourage + 受詞 + to V。",
-      "explanation": "好老師會「鼓勵（encourage）」學生發問，而不是死背公式。"
-    },
-    {
-      "id": 12,
-      "target": "discourage",
-      "sentence": "Harsh criticism from adults can easily ______ teenagers from trying unfamiliar activities.",
-      "options": [
-        "encourage",
-        "determine",
-        "pursue",
-        "discourage"
-      ],
-      "answerIndex": 3,
-      "hint": "動詞「使泄氣、阻止」，常見搭配為 discourage + 受詞 + from + V-ing。",
-      "explanation": "句型 discourage sb. from V-ing 表示「阻止某人做某事／使某人打退堂鼓」，符合「嚴厲批評容易讓青少年不敢嘗試新事物」。"
-    },
-    {
-      "id": 13,
-      "target": "concert",
-      "sentence": "Thousands of fans gathered in the stadium early to get a good view of the outdoor ______ tonight.",
-      "options": [
-        "concert",
-        "slum",
-        "applicant",
-        "faith"
-      ],
-      "answerIndex": 0,
-      "hint": "名詞「演唱會、音樂會」，由定冠詞 the 與形容詞 outdoor 修飾。",
-      "explanation": "數千名歌迷提早聚集在體育場，為了看今晚的戶外「演唱會（concert）」。"
-    },
-    {
-      "id": 14,
-      "target": "receive",
-      "sentence": "Did you ______ the email confirming the time and room number for tomorrow's workshop?",
-      "options": [
-        "unload",
-        "receive",
-        "screech",
-        "dazzle"
-      ],
-      "answerIndex": 1,
-      "hint": "動詞「收到」，助動詞 Did 之後用原形動詞。",
-      "explanation": "句意為「你有『收到（receive）』確認明天工作坊時間與教室號碼的電子郵件嗎？」。"
-    },
-    {
-      "id": 15,
-      "target": "dazzle",
-      "sentence": "The bright stage lights and fast choreography seemed to ______ the audience from the very first song.",
-      "options": [
-        "unload",
-        "discourage",
-        "dazzle",
-        "scream"
-      ],
-      "answerIndex": 2,
-      "hint": "動詞「使目眩、使讚嘆」，不定詞 to 之後用原形動詞。",
-      "explanation": "耀眼的舞台燈光與流暢編舞從第一首歌就讓觀眾「目眩神迷、讚嘆不已（dazzle）」。"
-    },
-    {
-      "id": 16,
-      "target": "potential (n.)",
-      "sentence": "Every student has hidden ______ waiting to be discovered through effort and curiosity.",
-      "options": [
-        "potential",
-        "scream",
-        "slum",
-        "concert"
-      ],
-      "answerIndex": 0,
-      "hint": "名詞「潛力、潛能」，形容詞 hidden 修飾名詞 potential。",
-      "explanation": "每個學生都有隱藏的「潛力（potential，名詞）」，等待透過努力與好奇心去發掘。"
-    },
-    {
-      "id": 17,
-      "target": "potential (adj.)",
-      "sentence": "Renewable solar energy has ______ benefits for reducing carbon emissions in sunny regions.",
-      "options": [
-        "dizzy",
-        "bare",
-        "faithful",
-        "potential"
-      ],
-      "answerIndex": 3,
-      "hint": "形容詞「潛在的」，修飾後方名詞 benefits。",
-      "explanation": "此處修飾名詞 benefits，表示再生太陽能具有「潛在的（potential，形容詞）」益處。"
-    },
-    {
-      "id": 18,
-      "target": "scream (n.)",
-      "sentence": "A sudden ______ echoed down the hallway when the lights went out during the storm.",
-      "options": [
-        "triumph",
-        "scream",
-        "pursuit",
-        "faith"
-      ],
-      "answerIndex": 1,
-      "hint": "名詞「尖叫聲」，由不定冠詞 A 與形容詞 sudden 修飾。",
-      "explanation": "暴風雨停電時，一聲突然的「尖叫聲（scream，名詞）」在走廊上迴盪。"
-    },
-    {
-      "id": 19,
-      "target": "scream (vi.)",
-      "sentence": "Fans began to ______ with excitement as the singer stepped onto the stage.",
-      "options": [
-        "unload",
-        "determine",
-        "scream",
-        "apply"
-      ],
-      "answerIndex": 2,
-      "hint": "不及物動詞「尖叫」，不定詞 to 之後用原形動詞。",
-      "explanation": "歌手走上舞台時，歌迷興奮地開始「尖叫（scream，不及物動詞）」。"
-    },
-    {
-      "id": 20,
-      "target": "dizzy",
-      "sentence": "Standing on the glass skywalk made her feel a little ______ as she looked straight down.",
-      "options": [
-        "dizzy",
-        "faithful",
-        "invaluable",
-        "bare"
-      ],
-      "answerIndex": 0,
-      "hint": "形容詞「頭暈的、暈眩的」，用於 feel + 形容詞 結構。",
-      "explanation": "站在玻璃天空步道往下直看讓她覺得有點「頭暈（dizzy）」。"
-    },
-    {
-      "id": 21,
-      "target": "overseas (adv.)",
-      "sentence": "Many graduates decide to study ______ to experience different cultures and teaching methods.",
-      "options": [
-        "barely",
-        "somehow",
-        "overseas",
-        "harmoniously"
-      ],
-      "answerIndex": 2,
-      "hint": "副詞「在海外、往國外」，修飾動詞 study，表示地點／方向。",
-      "explanation": "study overseas 為常見搭配，overseas 在此作副詞「在海外、出國」。"
-    },
-    {
-      "id": 22,
       "target": "overseas (adj.)",
       "sentence": "The company is expanding its ______ market by opening new branches in Southeast Asia.",
       "options": [
@@ -349,7 +58,7 @@
       "explanation": "置於名詞 market 之前，overseas 作形容詞「海外的」，指拓展海外市場。"
     },
     {
-      "id": 23,
+      "id": 2,
       "target": "determination",
       "sentence": "Her strong ______ helped her finish the marathon despite leg cramps in the final kilometers.",
       "options": [
@@ -363,7 +72,7 @@
       "explanation": "即使最後幾公里腿部抽筋，她堅強的「決心與毅力（determination）」仍幫助她跑完全程馬拉松。"
     },
     {
-      "id": 24,
+      "id": 3,
       "target": "determine",
       "sentence": "Test scores alone do not ______ whether a student will succeed in university or future careers.",
       "options": [
@@ -377,7 +86,7 @@
       "explanation": "光靠考試成績並不能「決定（determine）」學生在大學或未來職涯是否成功。"
     },
     {
-      "id": 25,
+      "id": 4,
       "target": "faith",
       "sentence": "Having ______ in your own abilities makes it easier to stay calm when facing tough challenges.",
       "options": [
@@ -391,7 +100,7 @@
       "explanation": "have faith in... 為固定搭配，意為「對……有信心」。"
     },
     {
-      "id": 26,
+      "id": 5,
       "target": "faithful",
       "sentence": "He has remained ______ to his promise to volunteer at the local library every Saturday.",
       "options": [
@@ -405,7 +114,7 @@
       "explanation": "remain/be faithful to one's promise 意為「信守承諾」。"
     },
     {
-      "id": 27,
+      "id": 6,
       "target": "pursue",
       "sentence": "After graduation, she plans to ______ a career in environmental science and policy.",
       "options": [
@@ -419,7 +128,7 @@
       "explanation": "pursue a career in... 意為「從事／追求……領域的事業」。"
     },
     {
-      "id": 28,
+      "id": 7,
       "target": "pursuit",
       "sentence": "The ______ of excellence requires consistent practice rather than last-minute cramming.",
       "options": [
@@ -433,7 +142,7 @@
       "explanation": "the pursuit of excellence 意為「對卓越的追求」，作本句主詞。"
     },
     {
-      "id": 29,
+      "id": 8,
       "target": "tons of",
       "sentence": "Before the final exam, our teacher gave us ______ practice worksheets to help us review key grammar points.",
       "options": [
@@ -447,7 +156,7 @@
       "explanation": "修飾後方名詞片語 practice worksheets，表示「大量的練習卷」，應選 tons of。"
     },
     {
-      "id": 30,
+      "id": 9,
       "target": "look for",
       "sentence": "Volunteers spent the whole afternoon helping the elderly woman ______ her missing house keys in the park.",
       "options": [
@@ -461,7 +170,7 @@
       "explanation": "志工花整個下午幫老婦人「尋找（look for）」遺失的鑰匙。"
     },
     {
-      "id": 31,
+      "id": 10,
       "target": "make a living",
       "sentence": "Many street performers in the city center ______ by playing music and painting portraits for tourists.",
       "options": [
@@ -475,7 +184,7 @@
       "explanation": "街頭藝人靠演奏音樂與畫人像「謀生（make a living）」。"
     },
     {
-      "id": 32,
+      "id": 11,
       "target": "look forward to",
       "sentence": "All the students ______ visiting the science museum next Friday after finishing their midterm tests.",
       "options": [
@@ -489,7 +198,7 @@
       "explanation": "look forward to + V-ing 表示「期待做某事」，後方接 visiting 符合文法與語意。"
     },
     {
-      "id": 33,
+      "id": 12,
       "target": "get carried away",
       "sentence": "Don't ______ when shopping online during big sales, or you will end up spending far beyond your budget.",
       "options": [
@@ -503,7 +212,7 @@
       "explanation": "大特價網購時不要「一時衝動／失去理智（get carried away）」，否則會超出預算。"
     },
     {
-      "id": 34,
+      "id": 13,
       "target": "come out of",
       "sentence": "A wonderful new friendship can sometimes ______ a simple conversation with a stranger on a train.",
       "options": [
@@ -517,7 +226,7 @@
       "explanation": "一段美好的新友誼有時會「源自（come out of）」火車上與陌生人的簡單交談。"
     },
     {
-      "id": 35,
+      "id": 14,
       "target": "as soon as",
       "sentence": "Please send me a text message ______ your flight lands at the airport so I can pick you up.",
       "options": [
@@ -531,7 +240,7 @@
       "explanation": "連接前後兩個子句，表示班機「一降落（as soon as）」就傳簡訊通知。"
     },
     {
-      "id": 36,
+      "id": 15,
       "target": "slum",
       "sentence": "Local charities are working hard to provide clean water and basic education for children living in the ______.",
       "options": [
@@ -545,7 +254,7 @@
       "explanation": "當地慈善機構努力為住在「貧民窟（slum）」的孩子提供乾淨飲水與基礎教育。"
     },
     {
-      "id": 37,
+      "id": 16,
       "target": "unload",
       "sentence": "Workers arrived at dawn to ______ boxes of fresh fruit and vegetables from the delivery truck.",
       "options": [
@@ -559,7 +268,7 @@
       "explanation": "工人黎明時抵達，從貨車上「卸下（unload）」一箱箱新鮮蔬果。"
     },
     {
-      "id": 38,
+      "id": 17,
       "target": "screech",
       "sentence": "The driver slammed on the brakes, causing the tires to ______ loudly across the wet asphalt.",
       "options": [
@@ -573,7 +282,7 @@
       "explanation": "駕駛猛踩煞車，導致輪胎在濕滑柏油路上發出「尖銳刺耳的摩擦聲（screech）」。"
     },
     {
-      "id": 39,
+      "id": 18,
       "target": "harmoniously",
       "sentence": "The different sections of the choir sang ______, blending their voices into a peaceful melody.",
       "options": [
@@ -587,7 +296,7 @@
       "explanation": "合唱團各聲部「和諧地（harmoniously）」歌唱，將歌聲融合成優美旋律。"
     },
     {
-      "id": 40,
+      "id": 19,
       "target": "orchestra",
       "sentence": "She practices the violin four hours a day because she dreams of joining the national youth ______.",
       "options": [
@@ -601,7 +310,7 @@
       "explanation": "她每天練小提琴四小時，因為夢想加入國家青年「管弦樂團（orchestra）」。"
     },
     {
-      "id": 41,
+      "id": 20,
       "target": "glaring",
       "sentence": "The ______ afternoon sun reflected off the glass buildings, making it difficult for drivers to see the road.",
       "options": [

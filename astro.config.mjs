@@ -23,9 +23,9 @@ export default defineConfig({
   site,
   base,
   build: {
-    // Emit each quiz route as its own standalone `.html` file (e.g. `dist/quiz-001.html`),
+    // Emit each quiz route as `<slug>/index.html` (e.g. `dist/quiz-001/index.html`, `dist/quiz-002/index.html`),
     // and inline all CSS so each quiz page is a single self-contained HTML file just like `vocab_mc_quiz_41.html`.
-    format: 'file',
+    format: 'directory',
     inlineStylesheets: 'always',
   },
 });
