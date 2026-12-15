@@ -1,0 +1,537 @@
+---
+import { getQuizHref, loadAllQuizzes } from '../lib/quizzes';
+
+// ============================================================================
+// CUSTOMIZE: Summary Page Text & Settings
+// Edit the values below to customize the title, introduction, teacher notice,
+// labels, and footer shown on the main quiz index page.
+// ============================================================================
+const SITE_CONFIG = {
+  // CUSTOMIZE: HTML document language attribute (e.g. "zh-Hant", "en")
+  lang: 'zh-Hant',
+
+  // CUSTOMIZE: Browser tab title (<title>)
+  pageTitle: '英語字彙單選題互動練習 — 測驗總覽',
+
+  // CUSTOMIZE: Top badge text above the main heading (set to "" to hide)
+  eyebrow: 'English Vocabulary Practice',
+
+  // CUSTOMIZE: Main heading (<h1>)
+  heading: '英語字彙單選題互動練習',
+
+  // CUSTOMIZE: Welcome subtitle under the main heading
+  subtitle:
+    '請選擇下方任一回測驗開始作答。每回測驗皆提供即時對答案、詞性提示、詳解與自動計分功能，建議使用 Chrome 瀏覽器開啟。',
+
+  // CUSTOMIZE: Optional announcement / teacher's note box (set showNotice: false to hide)
+  showNotice: true,
+  noticeTitle: '📌 練習說明與小提醒',
+  noticeItems: [
+    '作答前可先點擊「💡 提示」了解詞性與字義線索，答題後會立即顯示詳細解析。',
+    '完成作答後可使用「只看答錯題」專心複習不熟的單字，並點「結算成績」查看總分。',
+    '可重複點擊「重新作答」多次練習，加強課文單字記憶。',
+  ],
+
+  // CUSTOMIZE: Section heading above the quiz list
+  quizListHeading: '測驗列表',
+
+  // CUSTOMIZE: Search bar placeholder text
+  searchPlaceholder: '搜尋測驗名稱、課次或分類...',
+
+  // CUSTOMIZE: Card button & label texts
+  startQuizButtonText: '開始測驗 →',
+  questionCountSuffix: ' 題',
+  allCategoriesLabel: '全部',
+  emptySearchMessage: '找不到符合條件的測驗，請試試其他關鍵字。',
+
+  // CUSTOMIZE: Footer text at the bottom of the summary page
+  footerText: '多作答、多練習，累積字彙實力。',
+};
+
+// Automatically loads every `src/data/quizzes/quiz-*.json` file sorted by number.
+// You do NOT need to edit this code when adding or updating `quiz-001.json`, `quiz-002.json`, etc.
+const quizzes = loadAllQuizzes();
+const totalQuestions = quizzes.reduce((sum, quiz) => sum + quiz.questions.length, 0);
+const categories = Array.from(
+  new Set(quizzes.map((q) => q.meta.category).filter((c): c is string => Boolean(c)))
+);
+---
+
+<!DOCTYPE html>
+<html lang={SITE_CONFIG.lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{SITE_CONFIG.pageTitle}</title>
+  <style is:global>
+    /* ========================================================================
+       CUSTOMIZE: Theme Colors & Visual Style
+       Adjust these CSS variables to change colors across the summary page.
+       ======================================================================== */
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #dce3ec;
+      --text: #1e293b;
+      --muted: #64748b;
+      --notice-bg: #fffbeb;
+      --notice-border: #fde68a;
+      --notice-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 16px 64px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 26px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 4px 11px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.7rem;
+      color: #0f172a;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .overview-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .overview-pill {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Teacher Notice / Instructions Box */
+    .notice-box {
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      color: var(--notice-text);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+
+    .notice-box h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .notice-box ul {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.93rem;
+    }
+
+    .notice-box li + li {
+      margin-top: 4px;
+    }
+
+    /* List Toolbar (Heading + Search + Category Filters) */
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .list-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #0f172a;
+    }
+
+    .search-input {
+      width: 280px;
+      max-width: 100%;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .search-input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .category-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .category-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .category-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Quiz Cards Grid */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .quiz-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .quiz-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .quiz-card.hidden {
+      display: none;
+    }
+
+    .quiz-card-body {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .quiz-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quiz-id-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .quiz-meta-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .quiz-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+
+    .quiz-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .quiz-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 10px;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .quiz-card:hover .quiz-cta {
+      background: var(--primary-hover);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 32px;
+    }
+
+    @media (max-width: 600px) {
+      .hero {
+        padding: 22px 18px;
+      }
+
+      .hero h1 {
+        font-size: 1.4rem;
+      }
+
+      .quiz-cta {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- ======================================================================
+         CUSTOMIZE: Hero Banner Section
+         Edit SITE_CONFIG at the top of this file, or directly add custom HTML
+         (such as a school logo, course banner, or external resource links) here.
+         ====================================================================== -->
+    <header class="hero">
+      {SITE_CONFIG.eyebrow && <span class="eyebrow">{SITE_CONFIG.eyebrow}</span>}
+      <h1>{SITE_CONFIG.heading}</h1>
+      <p>{SITE_CONFIG.subtitle}</p>
+      <div class="overview-stats">
+        <span class="overview-pill">共 {quizzes.length} 回測驗</span>
+        <span class="overview-pill">累計 {totalQuestions} 題練習</span>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         CUSTOMIZE: Announcement / Teacher's Note Section
+         You can edit noticeTitle & noticeItems in SITE_CONFIG above, set
+         showNotice: false to hide this block, or replace the markup below with
+         your own custom class announcements / homework deadlines.
+         ====================================================================== -->
+    {SITE_CONFIG.showNotice && (
+      <section class="notice-box" aria-label="練習說明">
+        <h2>{SITE_CONFIG.noticeTitle}</h2>
+        <ul>
+          {SITE_CONFIG.noticeItems.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <!-- ======================================================================
+         CUSTOMIZE: Quiz Directory Section
+         This list is automatically generated from all JSON files matching
+         `src/data/quizzes/quiz-*.json`. You can customize the card layout or
+         badges below if needed.
+         ====================================================================== -->
+    <main>
+      <div class="list-header">
+        <h2>{SITE_CONFIG.quizListHeading}</h2>
+        <input
+          type="search"
+          id="quizSearchInput"
+          class="search-input"
+          placeholder={SITE_CONFIG.searchPlaceholder}
+          aria-label={SITE_CONFIG.searchPlaceholder}
+        />
+      </div>
+
+      {categories.length > 1 && (
+        <div class="category-bar" id="categoryBar" role="group" aria-label="測驗分類篩選">
+          <button type="button" class="category-btn active" data-category="all">
+            {SITE_CONFIG.allCategoriesLabel}
+          </button>
+          {categories.map((cat) => (
+            <button type="button" class="category-btn" data-category={cat}>
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div class="quiz-grid" id="quizGrid">
+        {quizzes.map((quiz) => {
+          const href = getQuizHref(quiz.slug);
+          const cardSummary = quiz.meta.description || quiz.meta.subtitle;
+          const searchIndex = [
+            quiz.slug,
+            quiz.quizNumber,
+            quiz.meta.title,
+            quiz.meta.category || '',
+            cardSummary,
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return (
+            <a
+              class="quiz-card"
+              href={href}
+              data-category={quiz.meta.category || ''}
+              data-search={searchIndex}
+            >
+              <div class="quiz-card-body">
+                <div class="quiz-badges">
+                  <span class="quiz-id-badge">QUIZ {quiz.quizNumber}</span>
+                  {quiz.meta.category && (
+                    <span class="quiz-meta-badge">{quiz.meta.category}</span>
+                  )}
+                  <span class="quiz-meta-badge">
+                    {quiz.questions.length}{SITE_CONFIG.questionCountSuffix}
+                  </span>
+                </div>
+                <h3>{quiz.meta.title}</h3>
+                {cardSummary && <p>{cardSummary}</p>}
+              </div>
+              <span class="quiz-cta">{SITE_CONFIG.startQuizButtonText}</span>
+            </a>
+          );
+        })}
+      </div>
+
+      <div class="empty-state" id="emptyState">
+        {SITE_CONFIG.emptySearchMessage}
+      </div>
+    </main>
+
+    <!-- ======================================================================
+         CUSTOMIZE: Footer Section
+         Edit SITE_CONFIG.footerText above or add custom links/copyright here.
+         ====================================================================== -->
+    <footer>
+      {SITE_CONFIG.footerText}
+    </footer>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const searchInput = document.getElementById('quizSearchInput');
+      const categoryBar = document.getElementById('categoryBar');
+      const cards = Array.from(document.querySelectorAll('.quiz-card'));
+      const emptyState = document.getElementById('emptyState');
+
+      let activeCategory = 'all';
+
+      function applyFilters() {
+        const keyword = (searchInput?.value || '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const cardCategory = card.dataset.category || '';
+          const searchText = card.dataset.search || '';
+          const matchesCategory =
+            activeCategory === 'all' || cardCategory === activeCategory;
+          const matchesKeyword = !keyword || searchText.includes(keyword);
+          const isVisible = matchesCategory && matchesKeyword;
+
+          card.classList.toggle('hidden', !isVisible);
+          if (isVisible) visibleCount++;
+        });
+
+        if (emptyState) {
+          emptyState.classList.toggle('visible', visibleCount === 0);
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+
+      if (categoryBar) {
+        categoryBar.addEventListener('click', (e) => {
+          const btn = e.target.closest('.category-btn');
+          if (!btn) return;
+          activeCategory = btn.dataset.category || 'all';
+          categoryBar.querySelectorAll('.category-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+          applyFilters();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

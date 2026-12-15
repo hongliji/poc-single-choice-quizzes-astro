@@ -1,0 +1,20 @@
+---
+import QuizApp from '../components/QuizApp.astro';
+import { loadAllQuizzes, type QuizData } from '../lib/quizzes';
+
+export function getStaticPaths() {
+  const quizzes = loadAllQuizzes();
+  return quizzes.map((quiz) => ({
+    params: { slug: quiz.slug },
+    props: { quiz },
+  }));
+}
+
+interface Props {
+  quiz: QuizData;
+}
+
+const { quiz } = Astro.props;
+---
+
+<QuizApp quiz={quiz} />

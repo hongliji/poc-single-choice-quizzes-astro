@@ -1,0 +1,744 @@
+---
+import type { QuizData } from '../lib/quizzes';
+import { getHomeHref } from '../lib/quizzes';
+
+interface Props {
+  quiz: QuizData;
+}
+
+const { quiz } = Astro.props;
+const { meta, ui, questions } = quiz;
+const total = questions.length;
+const homeHref = getHomeHref();
+
+function formatTemplate(template: string, vars: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key) =>
+    vars[key] !== undefined ? String(vars[key]) : `{${key}}`
+  );
+}
+
+const initialProgress = formatTemplate(ui.progressLabel, { answered: 0, total });
+const initialScore = formatTemplate(ui.scoreLabel, { score: 0, correct: 0, total });
+const initialFilterWrong = formatTemplate(ui.filterWrongBtn, { wrong: 0 });
+
+// Safely serialize quiz payload for inline script consumption inside the standalone HTML page
+const serializedQuizPayload = JSON.stringify({
+  ui,
+  questions,
+}).replace(/</g, '\\u003c');
+---
+
+<!DOCTYPE html>
+<html lang={meta.lang}>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{meta.pageTitle}</title>
+  <style is:global>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --border: #dce3ec;
+      --text: #1e293b;
+      --muted: #64748b;
+      --correct: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong: #dc2626;
+      --wrong-bg: #fef2f2;
+      --hint-bg: #fffbeb;
+      --hint-border: #fde68a;
+      --hint-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    .top-nav {
+      margin-bottom: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      transition: background-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      background: var(--primary-soft);
+      text-decoration: underline;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: #0f172a;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .stat-badge {
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #334155;
+    }
+
+    .stat-badge.score {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.active-filter {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: var(--wrong);
+    }
+
+    .summary-banner {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+    }
+
+    .summary-banner.visible {
+      display: block;
+    }
+
+    .summary-banner h2 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .summary-box .num {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.is-correct {
+      border-color: #86efac;
+    }
+
+    .question-card.is-wrong {
+      border-color: #fca5a5;
+    }
+
+    .question-card.hidden-by-filter {
+      display: none;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .q-num {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .q-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .q-status.correct {
+      color: var(--correct);
+    }
+
+    .q-status.wrong {
+      color: var(--wrong);
+    }
+
+    .hint-btn {
+      font-size: 0.84rem;
+      padding: 4px 10px;
+      background: var(--hint-bg);
+      border-color: var(--hint-border);
+      color: var(--hint-text);
+    }
+
+    .hint-btn:hover {
+      background: #fef3c7;
+    }
+
+    .q-sentence {
+      font-size: 1.06rem;
+      margin: 0 0 14px;
+      color: #0f172a;
+    }
+
+    .blank-highlight {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px solid #94a3b8;
+      text-align: center;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 0 6px;
+    }
+
+    .hint-box {
+      display: none;
+      background: var(--hint-bg);
+      border: 1px solid var(--hint-border);
+      color: var(--hint-text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .hint-box.visible {
+      display: block;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .option-btn.selected-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .option-btn.selected-correct .option-letter {
+      background: var(--correct);
+      color: #ffffff;
+    }
+
+    .option-btn.selected-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: #7f1d1d;
+      font-weight: 700;
+    }
+
+    .option-btn.selected-wrong .option-letter {
+      background: var(--wrong);
+      color: #ffffff;
+    }
+
+    .option-btn.reveal-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: #14532d;
+      font-weight: 700;
+    }
+
+    .option-btn.reveal-correct .option-letter {
+      background: var(--correct);
+      color: #ffffff;
+    }
+
+    .explanation-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      color: #334155;
+    }
+
+    .explanation-box.visible {
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="Breadcrumb">
+      <a class="back-link" href={homeHref}>{ui.backToHome}</a>
+    </nav>
+
+    <header>
+      <h1>{meta.title}</h1>
+      {meta.subtitle && <p>{meta.subtitle}</p>}
+    </header>
+
+    <div class="sticky-bar">
+      <div class="stats">
+        <span class="stat-badge" id="progressStat">{initialProgress}</span>
+        <span class="stat-badge score" id="scoreStat">{initialScore}</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" id="toggleAllHintsBtn">{ui.showAllHintsBtn}</button>
+        <button type="button" id="filterWrongBtn">{initialFilterWrong}</button>
+        <button type="button" class="primary" id="submitSummaryBtn">{ui.submitSummaryBtn}</button>
+        <button type="button" id="resetBtn">{ui.resetBtn}</button>
+      </div>
+    </div>
+
+    <div class="summary-banner" id="summaryBanner">
+      <h2>{ui.summaryTitle}</h2>
+      <p id="summaryMessage"></p>
+      <div class="summary-grid">
+        <div class="summary-box">
+          <span class="num" id="sumScore" style="color: var(--primary);">0</span>
+          <span>{ui.summaryScoreLabel}</span>
+        </div>
+        <div class="summary-box">
+          <span class="num" id="sumCorrect" style="color: var(--correct);">0</span>
+          <span>{ui.summaryCorrectLabel}</span>
+        </div>
+        <div class="summary-box">
+          <span class="num" id="sumWrong" style="color: var(--wrong);">0</span>
+          <span>{ui.summaryWrongLabel}</span>
+        </div>
+        <div class="summary-box">
+          <span class="num" id="sumUnanswered" style="color: var(--muted);">{total}</span>
+          <span>{ui.summaryUnansweredLabel}</span>
+        </div>
+      </div>
+    </div>
+
+    <main id="quizContainer"></main>
+
+    {meta.footer && <footer>{meta.footer}</footer>}
+  </div>
+
+  <script is:inline type="application/json" id="quiz-data" set:html={serializedQuizPayload}></script>
+  <script is:inline>
+    (() => {
+      const payload = JSON.parse(document.getElementById("quiz-data").textContent || "{}");
+      const QUESTIONS = payload.questions || [];
+      const UI = payload.ui || {};
+      const LETTERS = UI.optionLetters || ["A", "B", "C", "D"];
+      const BLANK = UI.blankPlaceholder || "______";
+
+      const state = {
+        answers: {},
+        hintsOpen: {},
+        allHintsOpen: false,
+        filterWrongOnly: false
+      };
+
+      const quizContainer = document.getElementById("quizContainer");
+      const progressStat = document.getElementById("progressStat");
+      const scoreStat = document.getElementById("scoreStat");
+      const toggleAllHintsBtn = document.getElementById("toggleAllHintsBtn");
+      const filterWrongBtn = document.getElementById("filterWrongBtn");
+      const submitSummaryBtn = document.getElementById("submitSummaryBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const summaryBanner = document.getElementById("summaryBanner");
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatText(template, vars) {
+        return String(template || "").replace(/\{(\w+)\}/g, (_, key) =>
+          vars[key] !== undefined ? String(vars[key]) : `{${key}}`
+        );
+      }
+
+      function getOptionLetter(idx) {
+        return LETTERS[idx] || String.fromCharCode(65 + idx);
+      }
+
+      function renderQuiz() {
+        quizContainer.innerHTML = "";
+        QUESTIONS.forEach((q) => {
+          const selected = state.answers[q.id];
+          const isAnswered = selected !== undefined;
+          const isCorrect = isAnswered && selected === q.answerIndex;
+          const isWrong = isAnswered && selected !== q.answerIndex;
+          const hintVisible = state.allHintsOpen || Boolean(state.hintsOpen[q.id]);
+
+          const card = document.createElement("section");
+          card.className = "question-card";
+          card.id = `q-card-${q.id}`;
+          if (isCorrect) card.classList.add("is-correct");
+          if (isWrong) card.classList.add("is-wrong");
+          if (state.filterWrongOnly && !isWrong) {
+            card.classList.add("hidden-by-filter");
+          }
+
+          const blankText = isAnswered ? q.options[q.answerIndex] : BLANK;
+          const escapedSentence = escapeHtml(q.sentence);
+          const escapedBlank = escapeHtml(BLANK);
+          const sentenceHtml = escapedSentence.replace(
+            escapedBlank,
+            `<span class="blank-highlight">${escapeHtml(blankText)}</span>`
+          );
+
+          let statusHtml = "";
+          if (isCorrect) {
+            statusHtml = `<span class="q-status correct">${escapeHtml(UI.correctStatus)}</span>`;
+          } else if (isWrong) {
+            const wrongText = formatText(UI.wrongStatus, {
+              letter: getOptionLetter(q.answerIndex),
+              answer: q.options[q.answerIndex]
+            });
+            statusHtml = `<span class="q-status wrong">${escapeHtml(wrongText)}</span>`;
+          }
+
+          const optionsHtml = q.options
+            .map((opt, idx) => {
+              let btnClass = "option-btn";
+              if (isAnswered) {
+                if (idx === selected && idx === q.answerIndex) {
+                  btnClass += " selected-correct";
+                } else if (idx === selected && idx !== q.answerIndex) {
+                  btnClass += " selected-wrong";
+                } else if (idx === q.answerIndex) {
+                  btnClass += " reveal-correct";
+                }
+              }
+              return `
+                <button
+                  type="button"
+                  class="${btnClass}"
+                  data-qid="${q.id}"
+                  data-idx="${idx}"
+                  ${isAnswered ? "disabled" : ""}
+                >
+                  <span class="option-letter">${escapeHtml(getOptionLetter(idx))}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `;
+            })
+            .join("");
+
+          const qNumText = formatText(UI.questionNumberFormat, { id: q.id });
+
+          card.innerHTML = `
+            <div class="q-header">
+              <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span class="q-num">${escapeHtml(qNumText)}</span>
+                ${statusHtml}
+              </div>
+              <button type="button" class="hint-btn" data-hint-qid="${q.id}">
+                ${escapeHtml(hintVisible ? UI.hideHintBtn : UI.showHintBtn)}
+              </button>
+            </div>
+            <p class="q-sentence">${sentenceHtml}</p>
+            <div class="hint-box ${hintVisible ? "visible" : ""}" id="hint-box-${q.id}">
+              <strong>${escapeHtml(UI.hintPrefix)}</strong>${escapeHtml(q.hint)}
+            </div>
+            <div class="options-grid">
+              ${optionsHtml}
+            </div>
+            <div class="explanation-box ${isAnswered ? "visible" : ""}">
+              <strong>${escapeHtml(UI.explanationPrefix)}</strong>${escapeHtml(q.explanation)}
+            </div>
+          `;
+
+          quizContainer.appendChild(card);
+        });
+
+        updateStats();
+      }
+
+      function updateStats() {
+        const total = QUESTIONS.length;
+        let answeredCount = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+
+        QUESTIONS.forEach((q) => {
+          const sel = state.answers[q.id];
+          if (sel !== undefined) {
+            answeredCount++;
+            if (sel === q.answerIndex) {
+              correctCount++;
+            } else {
+              wrongCount++;
+            }
+          }
+        });
+
+        const score = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+        const unanswered = total - answeredCount;
+
+        progressStat.textContent = formatText(UI.progressLabel, {
+          answered: answeredCount,
+          total
+        });
+        scoreStat.textContent = formatText(UI.scoreLabel, {
+          score,
+          correct: correctCount,
+          total
+        });
+        filterWrongBtn.textContent = formatText(UI.filterWrongBtn, {
+          wrong: wrongCount
+        });
+        filterWrongBtn.classList.toggle("active-filter", state.filterWrongOnly);
+
+        document.getElementById("sumScore").textContent = String(score);
+        document.getElementById("sumCorrect").textContent = String(correctCount);
+        document.getElementById("sumWrong").textContent = String(wrongCount);
+        document.getElementById("sumUnanswered").textContent = String(unanswered);
+
+        const summaryMsgTemplate =
+          answeredCount === total ? UI.summaryCompleteMsg : UI.summaryIncompleteMsg;
+        document.getElementById("summaryMessage").textContent = formatText(
+          summaryMsgTemplate,
+          {
+            total,
+            answered: answeredCount,
+            correct: correctCount,
+            wrong: wrongCount,
+            unanswered,
+            score
+          }
+        );
+      }
+
+      quizContainer.addEventListener("click", (e) => {
+        const optBtn = e.target.closest(".option-btn");
+        if (optBtn && !optBtn.disabled) {
+          const qid = Number(optBtn.dataset.qid);
+          const idx = Number(optBtn.dataset.idx);
+          state.answers[qid] = idx;
+          renderQuiz();
+          return;
+        }
+
+        const hintBtn = e.target.closest(".hint-btn");
+        if (hintBtn) {
+          const qid = Number(hintBtn.dataset.hintQid);
+          if (state.allHintsOpen) {
+            state.allHintsOpen = false;
+            QUESTIONS.forEach((item) => {
+              state.hintsOpen[item.id] = item.id !== qid;
+            });
+            toggleAllHintsBtn.textContent = UI.showAllHintsBtn;
+          } else {
+            state.hintsOpen[qid] = !state.hintsOpen[qid];
+          }
+          renderQuiz();
+        }
+      });
+
+      toggleAllHintsBtn.addEventListener("click", () => {
+        state.allHintsOpen = !state.allHintsOpen;
+        QUESTIONS.forEach((q) => {
+          state.hintsOpen[q.id] = state.allHintsOpen;
+        });
+        toggleAllHintsBtn.textContent = state.allHintsOpen
+          ? UI.hideAllHintsBtn
+          : UI.showAllHintsBtn;
+        renderQuiz();
+      });
+
+      filterWrongBtn.addEventListener("click", () => {
+        state.filterWrongOnly = !state.filterWrongOnly;
+        renderQuiz();
+      });
+
+      submitSummaryBtn.addEventListener("click", () => {
+        summaryBanner.classList.add("visible");
+        updateStats();
+        summaryBanner.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        state.answers = {};
+        state.hintsOpen = {};
+        state.allHintsOpen = false;
+        state.filterWrongOnly = false;
+        toggleAllHintsBtn.textContent = UI.showAllHintsBtn;
+        summaryBanner.classList.remove("visible");
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
